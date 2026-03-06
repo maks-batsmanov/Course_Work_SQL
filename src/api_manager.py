@@ -1,0 +1,39 @@
+import requests
+from typing import Any
+
+
+def get_hh_data(emp_id: int, number_of_page: int) -> Any | None:
+    """
+    Функция получает id компании,
+    подключается к апи и возвращает список вакансий
+    """
+    url = 'https://api.hh.ru/vacancies'
+    header = {'User-Agent': 'HH-User-Agent'}
+    params: dict[str, Any] = {
+        'text': '',
+        'page': number_of_page,
+        'per_page': 20,
+        'employer_id': emp_id
+    }
+    try:
+        response = requests.get(url, headers=header, params=params)
+
+        if response.status_code != 200:  # если статус не 200 выбрасываем исключение
+            raise requests.exceptions.HTTPError(
+                f"API вернул статус {response.status_code}: {response.reason}"
+            )
+
+        result = response.json()
+        return result.get('items', [])
+
+    except requests.exceptions.RequestException as e:  # Ошибка запроса
+        print(f"Ошибка при запросе к API: {e}")
+        return None
+
+    except ValueError as e:  # Ловим ошибки JSON
+        print(f"Ошибка парсинга JSON: {e}")
+        return None
+
+    except KeyError as e:  # Ошибка по ключу
+        print(f"В ответе нет ключа 'items': {e}")
+        return None
