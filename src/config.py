@@ -1,7 +1,12 @@
 from configparser import ConfigParser
 
 
-def config(filename="database.ini", section="postgresql"):
+def config(filename: str = "database.ini", section: str = "postgresql") -> dict:
+    """
+    Функция config принимает имя файла с настройками database,
+    по умолчанию database.ini.
+    Создает словарь для передачи данных в Api запрос.
+    """
     # create a parser
     parser = ConfigParser()
     # read config file
