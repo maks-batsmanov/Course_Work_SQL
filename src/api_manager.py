@@ -1,5 +1,6 @@
-import requests
 from typing import Any
+
+import requests
 
 
 def get_hh_data(emp_id: int, number_of_page: int) -> Any | None:
@@ -24,7 +25,7 @@ def get_hh_data(emp_id: int, number_of_page: int) -> Any | None:
             )
 
         result = response.json()
-        return result.get('items', [])
+        return result['items']
 
     except requests.exceptions.RequestException as e:  # Ошибка запроса
         print(f"Ошибка при запросе к API: {e}")
