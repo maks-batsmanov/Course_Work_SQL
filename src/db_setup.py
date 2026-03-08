@@ -1,5 +1,4 @@
 import psycopg2
-from src.config import config
 from psycopg2 import sql
 
 
@@ -7,16 +6,15 @@ def create_db(db_name: str, params: dict) -> None:
     """Функция создает базу данных"""
     conn = None  # Инициализируем переменные, чтобы избежать ошибки
 
-
     try:
         conn = psycopg2.connect(dbname='postgres', **params)
         conn.autocommit = True
         cur = conn.cursor()
 
         # Проверяем, существует ли база данных
-        cur.execute("""  
+        cur.execute("""
             SELECT 1
-            FROM pg_database 
+            FROM pg_database
             WHERE datname = %s
         """, (db_name,))
         exists = cur.fetchone()
@@ -27,7 +25,7 @@ def create_db(db_name: str, params: dict) -> None:
                 SELECT pg_terminate_backend(pid)
                 FROM pg_stat_activity
                 WHERE datname = %s AND pid <> pg_backend_pid()
-                """,  (db_name,))
+                """, (db_name,))
             # Безопасно удаляем таблицу
             cur.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db_name)))
         # Создаем таблицу через identifier
@@ -44,44 +42,36 @@ def create_db(db_name: str, params: dict) -> None:
             conn.close()
 
 
-def create_table_companies(params):
+def create_table_companies(db_name: str, params: dict) -> None:
     """Функция создает таблицу companies в базе данных"""
-    conn = psycopg2.connect(dbname='postgres', **params)
-    with conn.cursor() as cur:
-        cur.execute("""
-            CREATE TABLE companies(
-                company_id SERIAL PRIMARY KEY,
-                company_name VARCHAR(255) NOT NULL                
-            )
-        """)
-    conn.close()
+
+    with psycopg2.connect(dbname=db_name, **params) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS companies(
+                    company_id SERIAL PRIMARY KEY,
+                    hh_id INT UNIQUE NOT NULL,
+                    company_name VARCHAR(255) NOT NULL
+                )
+            """)
 
 
-def create_table_vacancies(params):
+def create_table_vacancies(db_name: str, params: dict) -> None:
     """Функция создает таблицу vacancies в базе данных"""
-    conn = psycopg2.connect(dbname='postgres', **params)
-    with conn.cursor() as cur:
-        cur.execute("""
-        CREATE TABLE vacancies(
-            vacancy_id SERIAL PRIMARY KEY,
-            vacancy_url TEXT,  
-            name VARCHAR(255) NOT NULL, 
-            company_id INT REFERENCES companies(company_id),
-            salary INT,
-            responsibility VARCHAR(255),
-            city VARCHAR(50)
-        )
-        """)
-    conn.close()
 
-
-
-
-
-
-
-
-
-if __name__ == '__main__':
-    conf = config()
-    create_db('CourseWork', conf)
+    with psycopg2.connect(dbname=db_name, **params) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS vacancies(
+                id SERIAL PRIMARY KEY,
+                vacancy_hh_id INT UNIQUE NOT NULL,
+                vacancy_url TEXT,
+                name VARCHAR(255) NOT NULL,
+                published_at DATE,
+                company_id INT REFERENCES companies(company_id),
+                salary_from INT,
+                salary_to INT,
+                responsibility VARCHAR(255),
+                city VARCHAR(50)
+            )
+            """)
