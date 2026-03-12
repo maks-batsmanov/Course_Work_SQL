@@ -67,7 +67,7 @@ def create_table_vacancies(db_name: str, params: dict) -> None:
                 vacancy_hh_id INT UNIQUE NOT NULL,
                 vacancy_url TEXT,
                 name VARCHAR(255) NOT NULL,
-                published_at DATE,
+                published_date DATE,
                 company_id INT REFERENCES companies(company_id),
                 salary_from INT,
                 salary_to INT,
