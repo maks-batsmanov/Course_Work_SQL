@@ -27,8 +27,8 @@ def save_vacancy_to_db(db_name: str, data: dict, params: dict, company_id: int) 
         with conn.cursor() as cur:
             cur.execute("""
             INSERT INTO vacancies (
-            vacancy_hh_id, vacancy_url, name, published_date, company_id, salary_from, salary_to, responsibility, city)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            vacancy_hh_id, vacancy_url, name, published_date, company_id, salary_from, salary_to, salary_currency, responsibility, city)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (vacancy_hh_id) DO NOTHING
             """, (
                 data['id'],
@@ -38,6 +38,7 @@ def save_vacancy_to_db(db_name: str, data: dict, params: dict, company_id: int) 
                 company_id,
                 data.get('salary', {}).get('from', None) if data['salary'] else None,
                 data.get('salary', {}).get('to', None) if data['salary'] else None,
+                data.get('salary', {}).get('currency', None) if data['salary'] else None,
                 data.get('snippet', {}).get('responsibility'),
                 data.get('address', {}).get('city') if data.get('address') else None
             ))
