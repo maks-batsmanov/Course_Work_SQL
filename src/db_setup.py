@@ -71,6 +71,7 @@ def create_table_vacancies(db_name: str, params: dict) -> None:
                 company_id INT REFERENCES companies(company_id),
                 salary_from INT,
                 salary_to INT,
+                salary_currency VARCHAR(55),
                 responsibility VARCHAR(255),
                 city VARCHAR(50)
             )
