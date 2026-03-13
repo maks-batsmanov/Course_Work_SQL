@@ -1,5 +1,6 @@
-import psycopg2
 from typing import Any
+
+import psycopg2
 
 
 def save_company_to_db(db_name: str, data: dict, params: dict) -> int | Any:
@@ -15,7 +16,10 @@ def save_company_to_db(db_name: str, data: dict, params: dict) -> int | Any:
             ON CONFLICT (hh_id) DO UPDATE
                 SET company_name = EXCLUDED.company_name
             RETURNING company_id
-            """, (data['id'], data['name']))
+            """, (
+                data.get('employer', {}).get('id'),
+                data.get('employer', {}).get('name')
+            ))
 
             company_id = cur.fetchone()[0]
     return company_id
@@ -27,7 +31,16 @@ def save_vacancy_to_db(db_name: str, data: dict, params: dict, company_id: int) 
         with conn.cursor() as cur:
             cur.execute("""
             INSERT INTO vacancies (
-            vacancy_hh_id, vacancy_url, name, published_date, company_id, salary_from, salary_to, salary_currency, responsibility, city)
+            vacancy_hh_id,
+            vacancy_url,
+            name,
+            published_date,
+            company_id,
+            salary_from,
+            salary_to,
+            salary_currency,
+            responsibility,
+            city)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (vacancy_hh_id) DO NOTHING
             """, (
