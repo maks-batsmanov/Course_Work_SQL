@@ -29,7 +29,7 @@ class DBManager:
 
     def get_all_vacancies(self) -> list[tuple]:
         """
-        Получает список всех вакансий с указанием названия компании, названия вакансии и зарплаты и ссылки на вакансию
+        Получает список всех вакансий с указанием названия компании, вакансии, зарплаты и ссылки на вакансию
         """
         with psycopg2.connect(database=self.db_name, client_encoding='UTF8', **self.params) as conn:
             with conn.cursor() as cur:
@@ -82,8 +82,14 @@ class DBManager:
                     cur.execute(
                         """
                         SELECT *
-                        FROM (
-                            SELECT v.*, c.company_name, CASE
+                        FROM (SELECT
+                            v.name,
+                            c.company_name,
+                            v.salary_from,
+                            v.salary_to,
+                            v.salary_currency,
+                            v.vacancy_url,
+                            CASE
                                 WHEN v.salary_from IS NOT NULL AND v.salary_to IS NOT NULL
                                     THEN (v.salary_from + v.salary_to) / 2
                                 WHEN v.salary_from IS NOT NULL THEN v.salary_from
@@ -106,7 +112,13 @@ class DBManager:
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    SELECT v.*, c.company_name
+                    SELECT v.name,
+                    c.company_name,
+                    v.responsibility,
+                    v.salary_from,
+                    v.salary_to,
+                    v.salary_currency,
+                    v.vacancy_url,
                     FROM vacancies v
                     JOIN companies c ON v.company_id = c.company_id
                     WHERE v.name ILIKE %s
