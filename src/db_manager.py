@@ -118,7 +118,7 @@ class DBManager:
                     v.salary_from,
                     v.salary_to,
                     v.salary_currency,
-                    v.vacancy_url,
+                    v.vacancy_url
                     FROM vacancies v
                     JOIN companies c ON v.company_id = c.company_id
                     WHERE v.name ILIKE %s
