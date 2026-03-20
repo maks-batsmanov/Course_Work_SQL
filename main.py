@@ -46,6 +46,10 @@ def main() -> None:
 
                 while True:
                     db_name = name_for_database()  # Выбор имени для базы данных
+                    if db_name is None:
+                        print('Возврат в главное меню')
+                        break
+
                     if not db_name:
                         print('Имя базы данных не выбрано, или выбрано не верно')
                         continue
@@ -59,6 +63,8 @@ def main() -> None:
                             continue
                         else:
                             print('Что-то пошло не так. Попробуйте еще раз или перезапустите программу')
+                    else:
+                        break
 
                 create_db(db_name, params)  # Создание базы данных
                 create_table_companies(db_name, params)  # Создание таблицы компаний
@@ -104,30 +110,36 @@ def main() -> None:
                     if menu == 1:  # Получить список всех компаний и количество вакансий у каждой компании
 
                         result = db_manager.get_companies_and_vacancies_count()
-                        print(output_processing_companies_and_vacancies_count(result))
+                        for line in output_processing_companies_and_vacancies_count(result):
+                            print(line)
+
+                        # print(next(output_processing_companies_and_vacancies_count(result)))
 
                     # Получить список вакансий с указанием названия компании, вакансии, зарплаты и ссылки на вакансию
                     elif menu == 2:
 
                         result = db_manager.get_all_vacancies()
-                        print(output_processing_get_all_vacancies(result))
+                        for line in output_processing_get_all_vacancies(result):
+                            print(line)
 
                     elif menu == 3:  # Получить среднюю зарплату по вакансиям
 
                         result = db_manager.get_avg_salary()
-                        print(output_processing_get_avg_salary(result))
-
+                        for line in output_processing_get_avg_salary(result):
+                            print(line)
                     elif menu == 4:  # Получить список всех вакансий, у которых зарплата выше средней по всем вакансиям
 
                         result = db_manager.get_vacancies_with_higher_salary()
-                        print(output_processing_get_vacancies_with_higher_salary(result))
+                        for line in output_processing_get_vacancies_with_higher_salary(result):
+                            print(line)
 
                     # Получает список всех вакансий, в названии которых содержатся переданные в метод слова
                     elif menu == 5:
                         keyword = get_user_keyword()
                         if keyword is not None:
                             result = db_manager.get_vacancies_with_keyword(keyword)
-                            print(output_processing_get_vacancies_with_keyword(result))
+                            for line in output_processing_get_vacancies_with_keyword(result):
+                                print(line)
                         else:
                             print('Некорректный ввод')
 
