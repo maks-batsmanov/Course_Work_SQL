@@ -5,20 +5,26 @@ from psycopg2 import sql
 def create_db(db_name: str, params: dict) -> None:
     """Функция создает базу данных"""
     conn = None  # Инициализируем переменные, чтобы избежать ошибки
+    cur = None
 
     try:
         conn = psycopg2.connect(dbname='postgres', **params)
         conn.autocommit = True
         cur = conn.cursor()
 
-        cur.execute(  # Закрываем все подключения кроме текущего
-            """
-            SELECT pg_terminate_backend(pid)
-            FROM pg_stat_activity
-            WHERE datname = %s AND pid <> pg_backend_pid()
-            """, (db_name,))
-        # Безопасно удаляем таблицу
-        cur.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db_name)))
+        # Проверяем, существует ли база
+        cur.execute("SELECT 1 FROM pg_database WHERE datname = %s", (db_name,))
+        exists = cur.fetchone()
+        if exists:
+            cur.execute(  # Закрываем все подключения кроме текущего
+                """
+                SELECT pg_terminate_backend(pid)
+                FROM pg_stat_activity
+                WHERE datname = %s AND pid <> pg_backend_pid()
+                """, (db_name,))
+            # Безопасно удаляем таблицу
+            cur.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db_name)))
+
         # Создаем таблицу через identifier
         cur.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(db_name)))
         print(f'База данных "{db_name}" успешно создана')
@@ -26,6 +32,8 @@ def create_db(db_name: str, params: dict) -> None:
         print(f'Ошибка при создании базы данных: {ex}')
         raise
     finally:
+        if cur:
+            cur.close()
         if conn:
             conn.close()
 
@@ -66,10 +74,10 @@ def create_table_vacancies(db_name: str, params: dict) -> None:
             """)
 
 
-def database_exists(db_name: str, params: dict) -> bool:
+def database_exists(db_name: str, params: dict) -> bool | None:
     """Проверяет, существует ли база данных"""
     try:
-        with psycopg2.connect(dbname=db_name, **params) as conn:
+        with psycopg2.connect(dbname='postgres', **params) as conn:
             with conn.cursor() as cur:  # Проверяем, существует ли база данных
                 cur.execute("""
                             SELECT 1
