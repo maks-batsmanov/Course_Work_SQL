@@ -11,33 +11,21 @@ def create_db(db_name: str, params: dict) -> None:
         conn.autocommit = True
         cur = conn.cursor()
 
-        # Проверяем, существует ли база данных
-        cur.execute("""
-            SELECT 1
-            FROM pg_database
-            WHERE datname = %s
-        """, (db_name,))
-        exists = cur.fetchone()
-
-        if exists:  # Если да:
-            cur.execute(  # Закрываем все подключения кроме текущего
-                """
-                SELECT pg_terminate_backend(pid)
-                FROM pg_stat_activity
-                WHERE datname = %s AND pid <> pg_backend_pid()
-                """, (db_name,))
-            # Безопасно удаляем таблицу
-            cur.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db_name)))
+        cur.execute(  # Закрываем все подключения кроме текущего
+            """
+            SELECT pg_terminate_backend(pid)
+            FROM pg_stat_activity
+            WHERE datname = %s AND pid <> pg_backend_pid()
+            """, (db_name,))
+        # Безопасно удаляем таблицу
+        cur.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db_name)))
         # Создаем таблицу через identifier
         cur.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(db_name)))
         print(f'База данных "{db_name}" успешно создана')
-
     except Exception as ex:
         print(f'Ошибка при создании базы данных: {ex}')
         raise
-
     finally:
-
         if conn:
             conn.close()
 
@@ -76,3 +64,22 @@ def create_table_vacancies(db_name: str, params: dict) -> None:
                 city VARCHAR(50)
             )
             """)
+
+
+def database_exists(db_name: str, params: dict) -> bool:
+    """Проверяет, существует ли база данных"""
+    try:
+        with psycopg2.connect(dbname=db_name, **params) as conn:
+            with conn.cursor() as cur:  # Проверяем, существует ли база данных
+                cur.execute("""
+                            SELECT 1
+                            FROM pg_database
+                            WHERE datname = %s
+                        """, (db_name,))
+                exists = cur.fetchone()
+                if exists:
+                    return True
+                else:
+                    return False
+    except Exception as ex:
+        print(f'Ошибка SQL запроса {ex}')
