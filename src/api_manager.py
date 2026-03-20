@@ -3,7 +3,7 @@ from typing import Any
 import requests
 
 
-def get_hh_data(emp_id: int, number_of_page: int) -> Any | None:
+def get_hh_data(emp_id: int, number_of_page: int) -> list[dict] | None:
     """
     Функция получает id компании,
     подключается к апи и возвращает список вакансий
