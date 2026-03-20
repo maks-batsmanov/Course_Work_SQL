@@ -70,7 +70,7 @@
 
 ## Как запустить
 1. Установить зависимости: `poetry install`
-2. Создать файл `database.ini`
+2. Создать файл `database.ini` в папке `src`
 3. Настроить подключение к PostgreSQL в файле `database.ini` по шаблону из файла `example_database.ini`
 4. Запустить main.py
 
